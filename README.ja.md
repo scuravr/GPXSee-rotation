@@ -2,6 +2,8 @@
 
 [GPXSee](https://github.com/tumic0/GPXSee)（Martin Tuma 作）のフォークで、地図キャンバスを任意の角度に回転させ、ラベルを画面上で正立させたまま表示する機能を追加しています。
 
+本フォークはソースコードのみで配布しており、ビルド済みバイナリは提供していません。ビルド方法は下記の「ビルド」を参照してください。
+
 *English documentation: [README.md](README.md)*
 
 ## このフォークの追加機能
