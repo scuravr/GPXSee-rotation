@@ -1,6 +1,6 @@
 # GPXSee — 地図回転フォーク
 
-[GPXSee](https://github.com/tumic0/GPXSee)（Martin Tuma 作）のフォークで、地図キャンバスを任意の角度に回転させ、ラベルを画面上で正立させたまま表示する機能を追加しています。自転車旅行動画の地図カット用途を想定しています。
+[GPXSee](https://github.com/tumic0/GPXSee)（Martin Tuma 作）のフォークで、地図キャンバスを任意の角度に回転させ、ラベルを画面上で正立させたまま表示する機能を追加しています。
 
 *English documentation: [README.md](README.md)*
 

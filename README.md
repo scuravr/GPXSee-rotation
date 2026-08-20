@@ -1,8 +1,7 @@
 # GPXSee — map rotation fork
 
 This is a fork of [GPXSee](https://github.com/tumic0/GPXSee) by Martin Tuma
-that adds map canvas rotation with screen-upright labels. It was made for map
-shots in cycling travel videos.
+that adds map canvas rotation with screen-upright labels.
 
 *日本語版のドキュメントは [README.ja.md](README.ja.md) にある。*
 
