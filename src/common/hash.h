@@ -28,6 +28,18 @@ uint qHashMulti(uint seed, const T1 &key1, const T2 &key2, const T3 &key3)
 	return seed;
 }
 
+template <typename T1, typename T2, typename T3, typename T4>
+uint qHashMulti(uint seed, const T1 &key1, const T2 &key2, const T3 &key3,
+  const T4 &key4)
+{
+	QtPrivate::QHashCombine hash;
+	seed = hash(seed, key1);
+	seed = hash(seed, key2);
+	seed = hash(seed, key3);
+	seed = hash(seed, key4);
+	return seed;
+}
+
 inline uint qHash(const QPoint &p, uint seed = 0)
 {
 	return qHashMulti(seed, p.x(), p.y());

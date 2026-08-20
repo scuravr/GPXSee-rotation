@@ -62,6 +62,8 @@ public:
 	int zoomIn();
 	int zoomOut();
 
+	void setViewAngle(qreal angle);
+
 	void load(const Projection &in, const Projection &out, qreal deviceRatio,
 	  bool hidpi, bool hillShading, int style, int layer);
 	void unload();
@@ -110,6 +112,7 @@ private:
 	QRectF _bounds;
 	qreal _tileRatio;
 	bool _hillShading;
+	qreal _viewAngle;
 
 	QList<MapsforgeMapJob*> _jobs;
 };

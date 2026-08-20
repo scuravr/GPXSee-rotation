@@ -13,25 +13,28 @@ public:
 	class Key
 	{
 	public:
-		Key(const void *object, int zoom, const QPoint &tile)
+		Key(const void *object, int zoom, const QPoint &tile, quint16 angle = 0)
 		  : object(object), zoom(zoom),
-			tile(static_cast<quint64>(tile.x()) << 32 | tile.y()) {}
-		Key(const void *object, int zoom, quint64 tile)
-		  : object(object), zoom(zoom), tile(tile) {}
+			tile(static_cast<quint64>(tile.x()) << 32 | tile.y()), angle(angle) {}
+		Key(const void *object, int zoom, quint64 tile, quint16 angle = 0)
+		  : object(object), zoom(zoom), tile(tile), angle(angle) {}
 
 		bool operator==(const Key &other) const
 		{
 			return (object == other.object && zoom == other.zoom
-			  && tile == other.tile);
+			  && tile == other.tile && angle == other.angle);
 		}
 
 	private:
 		const void *object;
 		int zoom;
 		quint64 tile;
+		quint16 angle;
 
 		friend HASH_T qHash(const Key &key, HASH_T seed);
 	};
+
+	static quint16 angleKey(qreal angle) {return (quint16)qRound(angle * 10.0);}
 
 	static QPixmap *object(const Key &key) {return _cache.object(key);}
 	static bool insert(const Key &key, QPixmap *pixmap);
@@ -44,7 +47,7 @@ private:
 
 inline HASH_T qHash(const TileCache::Key &key, HASH_T seed = 0)
 {
-	return qHashMulti(seed, key.object, key.zoom, key.tile);
+	return qHashMulti(seed, key.object, key.zoom, key.tile, key.angle);
 }
 
 #endif // TILECACHE_H

@@ -15,7 +15,8 @@ using namespace Mapsforge;
 
 MapsforgeMap::MapsforgeMap(const QString &fileName, QObject *parent)
   : Map(fileName, parent), _data(fileName), _style(0), _zoom(0),
-  _projection(PCS::pcs(3857)), _tileRatio(1.0), _hillShading(false)
+  _projection(PCS::pcs(3857)), _tileRatio(1.0), _hillShading(false),
+  _viewAngle(0)
 {
 	if (_data.isValid())
 		_zoom = _data.zooms().min();
@@ -24,6 +25,15 @@ MapsforgeMap::MapsforgeMap(const QString &fileName, QObject *parent)
 MapsforgeMap::~MapsforgeMap()
 {
 	delete _style;
+}
+
+void MapsforgeMap::setViewAngle(qreal angle)
+{
+	if (angle == _viewAngle)
+		return;
+
+	cancelJobs(false);
+	_viewAngle = angle;
 }
 
 void MapsforgeMap::load(const Projection &in, const Projection &out,
@@ -141,7 +151,8 @@ bool MapsforgeMap::isRunning(int zoom, const QPoint &xy) const
 		const QList<Mapsforge::RasterTile> &tiles = _jobs.at(i)->tiles();
 		for (int j = 0; j < tiles.size(); j++) {
 			const Mapsforge::RasterTile &mt = tiles.at(j);
-			if (mt.zoom() == zoom && mt.xy() == xy)
+			if (mt.zoom() == zoom && mt.xy() == xy
+			  && mt.viewAngle() == _viewAngle)
 				return true;
 		}
 	}
@@ -170,8 +181,8 @@ void MapsforgeMap::jobFinished(MapsforgeMapJob *job)
 	for (int i = 0; i < tiles.size(); i++) {
 		const Mapsforge::RasterTile &mt = tiles.at(i);
 		if (!mt.pixmap().isNull())
-			TileCache::insert(TileCache::Key(this, mt.zoom(), mt.xy()),
-			  new QPixmap(mt.pixmap()));
+			TileCache::insert(TileCache::Key(this, mt.zoom(), mt.xy(),
+			  TileCache::angleKey(mt.viewAngle())), new QPixmap(mt.pixmap()));
 	}
 
 	removeJob(job);
@@ -198,14 +209,15 @@ void MapsforgeMap::draw(QPainter *painter, const QRectF &rect, Flags flags)
 	for (int i = 0; i < width; i++) {
 		for (int j = 0; j < height; j++) {
 			QPoint ttl(tl.x() + i * tileSize, tl.y() + j * tileSize);
-			QPixmap *pm = TileCache::object(TileCache::Key(this, _zoom, ttl));
+			QPixmap *pm = TileCache::object(TileCache::Key(this, _zoom, ttl,
+			  TileCache::angleKey(_viewAngle)));
 
 			if (pm)
 				painter->drawPixmap(ttl, *pm);
 			else if (!isRunning(_zoom, ttl)) {
 				tiles.append(RasterTile(&_projection, _transform, _style,
 				  &_data, _zoom, QRect(ttl, QSize(tileSize, tileSize)),
-				  _tileRatio, _hillShading));
+				  _tileRatio, _hillShading, _viewAngle));
 			}
 		}
 	}
@@ -219,8 +231,8 @@ void MapsforgeMap::draw(QPainter *painter, const QRectF &rect, Flags flags)
 				const RasterTile &mt = tiles.at(i);
 				const QPixmap &pm = mt.pixmap();
 				painter->drawPixmap(mt.xy(), pm);
-				TileCache::insert(TileCache::Key(this, mt.zoom(), mt.xy()),
-				  new QPixmap(pm));
+				TileCache::insert(TileCache::Key(this, mt.zoom(), mt.xy(),
+				  TileCache::angleKey(mt.viewAngle())), new QPixmap(pm));
 			}
 		} else
 			runJob(new MapsforgeMapJob(tiles));

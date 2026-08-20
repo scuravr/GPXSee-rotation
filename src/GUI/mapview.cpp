@@ -463,6 +463,7 @@ void MapView::setMap(Map *map)
 	_map = map;
 	_map->load(_inputProjection, _outputProjection, _deviceRatio, _hidpi,
 	  _hillShading, _style, _layer);
+	_map->setViewAngle(_rotation);
 	connect(_map, &Map::tilesLoaded, this, &MapView::reloadMap);
 
 	digitalZoom(0);
@@ -650,6 +651,7 @@ void MapView::setMapRotation(qreal angle)
 		return;
 
 	_rotation = angle;
+	_map->setViewAngle(_rotation);
 	updateViewTransform();
 
 	for (int i = 0; i < _tracks.size(); i++)

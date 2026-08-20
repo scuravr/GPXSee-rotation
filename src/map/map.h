@@ -52,6 +52,8 @@ public:
 	virtual int zoomIn() {return 0;}
 	virtual int zoomOut() {return 0;}
 
+	virtual void setViewAngle(qreal) {}
+
 	virtual QPointF ll2xy(const Coordinates &c) = 0;
 	virtual Coordinates xy2ll(const QPointF &p) = 0;
 

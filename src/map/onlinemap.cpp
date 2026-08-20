@@ -19,7 +19,7 @@ OnlineMap::OnlineMap(const QString &fileName, const QString &name,
     : Map(fileName, parent), _name(name), _zooms(zooms), _bounds(bounds),
 	_tileSize(tileSize), _zoom(_zooms.max()), _mapRatio(1.0),
 	_tileRatio(tileRatio), _tileType(tileType), _layers(0), _hillShading(false),
-	_invertY(invertY), _style(0), _vectorLayers(vectorLayers)
+	_invertY(invertY), _style(0), _vectorLayers(vectorLayers), _viewAngle(0)
 {
 	_tileLoader = new TileLoader(QDir(ProgramPaths::tilesDir()).filePath(_name),
 	  QFileInfo(fileName).absoluteDir(), this);
@@ -103,6 +103,15 @@ int OnlineMap::zoomOut()
 	return _zoom;
 }
 
+void OnlineMap::setViewAngle(qreal angle)
+{
+	if (!_tileType.contains(MVT) || angle == _viewAngle)
+		return;
+
+	cancelJobs(false);
+	_viewAngle = angle;
+}
+
 void OnlineMap::load(const Projection &in, const Projection &out,
   qreal deviceRatio, bool hidpi, bool hillShading, int style, int layer)
 {
@@ -163,7 +172,8 @@ bool OnlineMap::isRunning(int zoom, const QPoint &xy) const
 		const QList<RasterTile> &tiles = _jobs.at(i)->tiles();
 		for (int j = 0; j < tiles.size(); j++) {
 			const RasterTile &mt = tiles.at(j);
-			if (mt.zoom() == zoom && mt.xy() == xy)
+			if (mt.zoom() == zoom && mt.xy() == xy
+			  && mt.viewAngle() == _viewAngle)
 				return true;
 		}
 	}
@@ -192,8 +202,8 @@ void OnlineMap::jobFinished(MVTJob *job)
 	for (int i = 0; i < tiles.size(); i++) {
 		const RasterTile &mt = tiles.at(i);
 		if (!mt.pixmap().isNull())
-			TileCache::insert(TileCache::Key(this, mt.zoom(), mt.xy()),
-			  new QPixmap(mt.pixmap()));
+			TileCache::insert(TileCache::Key(this, mt.zoom(), mt.xy(),
+			  TileCache::angleKey(mt.viewAngle())), new QPixmap(mt.pixmap()));
 	}
 
 	removeJob(job);
@@ -224,7 +234,8 @@ void OnlineMap::draw(QPainter *painter, const QRectF &rect, Flags flags)
 	for (int i = 0; i < width; i++) {
 		for (int j = 0; j < height; j++) {
 			QPoint tc(tileCoordinates(tile.x() + i, tile.y() + j, baseZoom));
-			QPixmap *pm = TileCache::object(TileCache::Key(this, _zoom, tc));
+			QPixmap *pm = TileCache::object(TileCache::Key(this, _zoom, tc,
+			  TileCache::angleKey(_viewAngle)));
 			if (pm) {
 				QPointF tp(tilePos(tl, tc, tile, overzoom));
 				drawTile(painter, pm, tp);
@@ -262,7 +273,7 @@ void OnlineMap::draw(QPainter *painter, const QRectF &rect, Flags flags)
 		}
 
 		renderTiles.append(RasterTile(sources, _style, _zoom, t.xy(),
-		  _tileSize, _tileRatio, overzoom, _hillShading));
+		  _tileSize, _tileRatio, overzoom, _hillShading, _viewAngle));
 	}
 
 	if (!renderTiles.isEmpty()) {
@@ -276,8 +287,8 @@ void OnlineMap::draw(QPainter *painter, const QRectF &rect, Flags flags)
 				if (mt.pixmap().isNull())
 					continue;
 
-				TileCache::insert(TileCache::Key(this, mt.zoom(), mt.xy()),
-				  new QPixmap(mt.pixmap()));
+				TileCache::insert(TileCache::Key(this, mt.zoom(), mt.xy(),
+				  TileCache::angleKey(mt.viewAngle())), new QPixmap(mt.pixmap()));
 
 				QPoint tc(tileCoordinates(mt.xy().x(), mt.xy().y(), baseZoom));
 				QPointF tp(tilePos(tl, tc, tile, overzoom));

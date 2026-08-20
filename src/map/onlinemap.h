@@ -37,6 +37,8 @@ public:
 	int zoomIn();
 	int zoomOut();
 
+	void setViewAngle(qreal angle);
+
 	QPointF ll2xy(const Coordinates &c);
 	Coordinates xy2ll(const QPointF &p);
 
@@ -85,6 +87,7 @@ private:
 
 	qreal _factor;
 	qreal _coordinatesRatio;
+	qreal _viewAngle;
 
 	QList<MVTJob*> _jobs;
 };

@@ -16,13 +16,14 @@ class RasterTile
 public:
 	RasterTile(const Source &data, const Style *style,
 	  int zoom, const QPoint &xy, int size, qreal ratio, int overzoom,
-	  bool hillShading);
+	  bool hillShading, qreal viewAngle = 0);
 	RasterTile(const QList<Source> &data, const Style *style,
 	  int zoom, const QPoint &xy, int size, qreal ratio, int overzoom,
-	  bool hillShading);
+	  bool hillShading, qreal viewAngle = 0);
 
 	int zoom() const {return _zoom;}
 	QPoint xy() const {return _xy;}
+	qreal viewAngle() const {return _viewAngle;}
 	const QPixmap &pixmap() const {return _pixmap;}
 
 	void render();
@@ -35,6 +36,7 @@ private:
 	qreal _ratio;
 	int _size;
 	bool _hillShading;
+	qreal _viewAngle;
 	QPixmap _pixmap;
 
 	void renderMVT(QPainter &painter, const VectorTile &tile);

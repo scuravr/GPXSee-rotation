@@ -11,18 +11,20 @@
 using namespace MVT;
 
 RasterTile::RasterTile(const Source &data, const Style *style, int zoom,
-  const QPoint &xy, int size, qreal ratio, int overzoom, bool hillShading)
+  const QPoint &xy, int size, qreal ratio, int overzoom, bool hillShading,
+  qreal viewAngle)
   : _style(style), _zoom(zoom), _xy(xy), _ratio(ratio),
-  _hillShading(hillShading)
+  _hillShading(hillShading), _viewAngle(viewAngle)
 {
 	_data.append(data);
 	_size = qMin(size<<overzoom, 4096);
 }
 
 RasterTile::RasterTile(const QList<Source> &data, const Style *style, int zoom,
-  const QPoint &xy, int size, qreal ratio, int overzoom, bool hillShading)
+  const QPoint &xy, int size, qreal ratio, int overzoom, bool hillShading,
+  qreal viewAngle)
   : _data(data), _style(style), _zoom(zoom), _xy(xy), _ratio(ratio),
-  _hillShading(hillShading)
+  _hillShading(hillShading), _viewAngle(viewAngle)
 {
 	_size = qMin(size<<overzoom, 4096);
 }

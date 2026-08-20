@@ -25,12 +25,14 @@ class RasterTile
 public:
 	RasterTile(const Projection *proj, const Transform &transform,
 	  const Style *style, MapData *data, int zoom, const QRect &rect,
-	  qreal ratio, bool hillShading)
+	  qreal ratio, bool hillShading, qreal viewAngle = 0)
 		: _proj(proj), _transform(transform), _style(style), _data(data),
-		_zoom(zoom), _rect(rect), _ratio(ratio), _hillShading(hillShading) {}
+		_zoom(zoom), _rect(rect), _ratio(ratio), _hillShading(hillShading),
+		_viewAngle(viewAngle) {}
 
 	int zoom() const {return _zoom;}
 	QPoint xy() const {return _rect.topLeft();}
+	qreal viewAngle() const {return _viewAngle;}
 	const QPixmap &pixmap() const {return _pixmap;}
 
 	void render();
@@ -243,6 +245,7 @@ private:
 	qreal _ratio;
 	QPixmap _pixmap;
 	bool _hillShading;
+	qreal _viewAngle;
 };
 
 inline HASH_T qHash(const RasterTile::PathKey &key, HASH_T seed = 0)
