@@ -106,7 +106,7 @@ GUI::GUI(const QString &lang)
 	setCentralWidget(_splitter);
 
 	setWindowIcon(QIcon(APP_ICON));
-	setWindowTitle(APP_NAME);
+	setWindowTitle(FORK_NAME);
 	if (MacOS::match(style()))
 		setUnifiedTitleAndToolBarOnMac(true);
 	setAcceptDrops(true);
@@ -1058,20 +1058,26 @@ void GUI::about()
 	QMessageBox msgBox(this);
 	QUrl homepage(APP_HOMEPAGE);
 
+	QUrl repo(FORK_REPO);
+	QString fork(tr("This is a map rotation fork of GPXSee maintained by %1. "
+	  "The fork sources are available at %2.").arg(FORK_AUTHOR,
+	  "<a href=\"" + repo.toString() + "\">"
+	  + repo.toString(QUrl::RemoveScheme).mid(2) + "</a>"));
+
 	msgBox.setWindowTitle(tr("About GPXSee"));
 #ifdef Q_OS_ANDROID
-	msgBox.setText("<h2>" + QString(APP_NAME) + "</h2><p>" + tr("Version %1")
+	msgBox.setText("<h2>" + QString(FORK_NAME) + "</h2><p>" + tr("Version %1")
 	  .arg(QString(APP_VERSION) + " (" + QSysInfo::buildCpuArchitecture()
-	  + ", Qt " + QT_VERSION_STR + ")") + "</p><p>"
+	  + ", Qt " + QT_VERSION_STR + ")") + "</p><p>" + fork + "</p><p>"
 	  + tr("GPXSee is distributed under the terms of the GNU General Public "
 	  "License version 3. For more info about GPXSee visit the project "
 	  "homepage at %1.").arg("<a href=\"" + homepage.toString() + "\">"
 	  + homepage.toString(QUrl::RemoveScheme).mid(2) + "</a>") + "</p>");
 #else // Q_OS_ANDROID
-	msgBox.setText("<h2>" + QString(APP_NAME) + "</h2><p>" + tr("Version %1")
+	msgBox.setText("<h2>" + QString(FORK_NAME) + "</h2><p>" + tr("Version %1")
 	  .arg(QString(APP_VERSION) + " (" + QSysInfo::buildCpuArchitecture()
 	  + ", Qt " + QT_VERSION_STR + ")") + "</p>");
-	msgBox.setInformativeText("<table width=\"300\"><tr><td>"
+	msgBox.setInformativeText("<table width=\"300\"><tr><td>" + fork + "<br/>"
 	  + tr("GPXSee is distributed under the terms of the GNU General Public "
 	  "License version 3. For more info about GPXSee visit the project "
 	  "homepage at %1.").arg("<a href=\"" + homepage.toString() + "\">"
@@ -1480,7 +1486,7 @@ void GUI::exportPDFFile()
 
 	QPrinter printer(QPrinter::HighResolution);
 	printer.setOutputFormat(QPrinter::PdfFormat);
-	printer.setCreator(QString(APP_NAME) + QString(" ")
+	printer.setCreator(QString(FORK_NAME) + QString(" ")
 	  + QString(APP_VERSION));
 	printer.setResolution(_pdfExport.resolution);
 	printer.setPageLayout(QPageLayout(QPageSize(_pdfExport.paperSize),
@@ -2341,9 +2347,9 @@ void GUI::updateStatusBarInfo()
 void GUI::updateWindowTitle()
 {
 	if (_files.count() == 1)
-		setWindowTitle(QFileInfo(_files.at(0)).fileName() + " - " + APP_NAME);
+		setWindowTitle(QFileInfo(_files.at(0)).fileName() + " - " + FORK_NAME);
 	else
-		setWindowTitle(APP_NAME);
+		setWindowTitle(FORK_NAME);
 }
 
 #ifndef Q_OS_ANDROID
