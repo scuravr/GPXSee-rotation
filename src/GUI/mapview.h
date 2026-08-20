@@ -96,6 +96,8 @@ public:
 	void setTimeZone(const QTimeZone &zone);
 	void setMapConfig(const Projection &in, const Projection &out, bool hidpi);
 	void setDevicePixelRatio(qreal ratio);
+	void setMapRotation(qreal angle);
+	qreal mapRotation() const {return _rotation;}
 	void clearMapCache();
 	void fitContentToSize();
 	void selectStyle(int style);
@@ -159,6 +161,7 @@ private:
 	void centerOn(const QPointF &pos);
 	void zoom(int zoom, const QPoint &pos, bool shift);
 	void digitalZoom(int zoom);
+	void updateViewTransform();
 	void updatePOIVisibility();
 	bool gestureEvent(QGestureEvent *event);
 	void pinchGesture(QPinchGesture *gesture);
@@ -224,6 +227,7 @@ private:
 	int _layer;
 
 	int _digitalZoom;
+	qreal _rotation;
 	bool _plot;
 	QCursor _cursor;
 

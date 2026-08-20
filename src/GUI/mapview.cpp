@@ -130,6 +130,7 @@ MapView::MapView(Map *map, POI *poi, QWidget *parent)
 	_opengl = false;
 	_plot = false;
 	_digitalZoom = 0;
+	_rotation = 0;
 	_pinchZoom = 0;
 	_wheelDelta = 0;
 
@@ -599,15 +600,22 @@ void MapView::clearMapCache()
 	reloadMap();
 }
 
+void MapView::updateViewTransform()
+{
+	QTransform t;
+	t.rotate(_rotation);
+	qreal s = pow(2, _digitalZoom);
+	t.scale(s, s);
+	setTransform(t);
+}
+
 void MapView::digitalZoom(int zoom)
 {
-	if (zoom) {
+	if (zoom)
 		_digitalZoom += zoom;
-		scale(pow(2, zoom), pow(2, zoom));
-	} else {
+	else
 		_digitalZoom = 0;
-		resetTransform();
-	}
+	updateViewTransform();
 
 	for (int i = 0; i < _tracks.size(); i++)
 		_tracks.at(i)->setDigitalZoom(_digitalZoom);
@@ -629,6 +637,18 @@ void MapView::digitalZoom(int zoom)
 	_legend->setDigitalZoom(_digitalZoom);
 }
 
+void MapView::setMapRotation(qreal angle)
+{
+	angle = fmod(angle, 360.0);
+	if (angle < 0)
+		angle += 360.0;
+	if (angle == _rotation)
+		return;
+
+	_rotation = angle;
+	updateViewTransform();
+}
+
 void MapView::zoom(int zoom, const QPoint &pos, bool shift)
 {
 	if (_digitalZoom) {
@@ -645,7 +665,8 @@ void MapView::zoom(int zoom, const QPoint &pos, bool shift)
 
 		if (nz != oz) {
 			rescale();
-			centerOn(_map->ll2xy(c) - (pos - viewport()->rect().center()));
+			centerOn(_map->ll2xy(c) - (mapToScene(pos)
+			  - mapToScene(viewport()->rect().center())));
 		} else {
 			if (shift)
 				digitalZoom(zoom);
