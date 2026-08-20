@@ -1960,6 +1960,7 @@ void GUI::selectMapLayer(QAction *action)
 void GUI::rotateMap(QAction *action)
 {
 	_mapView->setMapRotation(action->data().toDouble());
+	updateMapRotationActions(_mapView->mapRotation());
 }
 
 void GUI::setCustomMapRotation()
