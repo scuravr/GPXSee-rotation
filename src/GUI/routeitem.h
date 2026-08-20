@@ -17,6 +17,7 @@ public:
 
 	void setMap(Map *map);
 	void setDigitalZoom(int zoom);
+	void setMapRotation(qreal angle);
 
 	void showWaypoints(bool show);
 	void showWaypointLabels(bool show);

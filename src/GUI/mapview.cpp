@@ -189,6 +189,7 @@ PathItem *MapView::addTrack(const Track &track)
 	ti->setPenStyle(_trackStyle);
 	ti->setVisible(_showTracks);
 	ti->setDigitalZoom(_digitalZoom);
+	ti->setMapRotation(_rotation);
 	ti->setMarkerColor(_markerColor);
 	ti->setMarkerBackgroundColor(_backgroundColor);
 	ti->drawMarkerBackground(_infoBackground);
@@ -225,6 +226,7 @@ PathItem *MapView::addRoute(const Route &route)
 	ri->showWaypointLabels(_showWaypointLabels);
 	ri->showWaypointIcons(_showWaypointIcons);
 	ri->setDigitalZoom(_digitalZoom);
+	ri->setMapRotation(_rotation);
 	ri->setMarkerColor(_markerColor);
 	ri->setMarkerBackgroundColor(_backgroundColor);
 	ri->drawMarkerBackground(_infoBackground);
@@ -282,6 +284,7 @@ void MapView::addWaypoints(const QVector<Waypoint> &waypoints)
 		wi->showIcon(_showWaypointIcons);
 		wi->setVisible(_showWaypoints);
 		wi->setDigitalZoom(_digitalZoom);
+		wi->setRotation(-_rotation);
 		_scene->addItem(wi);
 
 		if (_showWaypoints)
@@ -547,6 +550,7 @@ void MapView::addPOI(const QList<Waypoint> &waypoints)
 		pi->showIcon(_showPOIIcons);
 		pi->setVisible(_showPOI);
 		pi->setDigitalZoom(_digitalZoom);
+		pi->setRotation(-_rotation);
 		_scene->addItem(pi);
 
 		_pois.insert(SearchPointer<Waypoint>(&(pi->waypoint())), pi);
@@ -647,6 +651,23 @@ void MapView::setMapRotation(qreal angle)
 
 	_rotation = angle;
 	updateViewTransform();
+
+	for (int i = 0; i < _tracks.size(); i++)
+		_tracks.at(i)->setMapRotation(_rotation);
+	for (int i = 0; i < _routes.size(); i++)
+		_routes.at(i)->setMapRotation(_rotation);
+	for (int i = 0; i < _waypoints.size(); i++)
+		_waypoints.at(i)->setRotation(-_rotation);
+	for (POIHash::const_iterator it = _pois.constBegin();
+	  it != _pois.constEnd(); it++)
+		it.value()->setRotation(-_rotation);
+
+	_mapScale->setRotation(-_rotation);
+	_cursorCoordinates->setRotation(-_rotation);
+	_positionCoordinates->setRotation(-_rotation);
+	_motionInfo->setRotation(-_rotation);
+	_crosshair->setRotation(-_rotation);
+	_legend->setRotation(-_rotation);
 }
 
 void MapView::zoom(int zoom, const QPoint &pos, bool shift)

@@ -44,6 +44,7 @@ public:
 	void setWidth(qreal width);
 	void setPenStyle(Qt::PenStyle style);
 	void setDigitalZoom(int zoom);
+	virtual void setMapRotation(qreal angle);
 	void setMarkerColor(const QColor &color);
 	void setMarkerBackgroundColor(const QColor &color);
 	void drawMarkerBackground(bool draw);
@@ -125,6 +126,7 @@ private:
 	MarkerInfoItem::Type _markerInfoType;
 	qreal _markerDistance;
 	int _digitalZoom;
+	qreal _mapRotation;
 };
 
 #endif // PATHITEM_H

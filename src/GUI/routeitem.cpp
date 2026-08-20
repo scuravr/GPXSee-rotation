@@ -91,3 +91,11 @@ void RouteItem::setDigitalZoom(int zoom)
 
 	PathItem::setDigitalZoom(zoom);
 }
+
+void RouteItem::setMapRotation(qreal angle)
+{
+	for (int i = 0; i < _waypoints.count(); i++)
+		_waypoints.at(i)->setRotation(-angle);
+
+	PathItem::setMapRotation(angle);
+}

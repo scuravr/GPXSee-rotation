@@ -34,6 +34,7 @@ PathItem::PathItem(const Path &path, Map *map, QGraphicsItem *parent)
 	Q_ASSERT(_path.isValid());
 
 	_digitalZoom = 0;
+	_mapRotation = 0;
 	_width = 3;
 	_color = Qt::black;
 	_penStyle = Qt::SolidLine;
@@ -263,6 +264,17 @@ void PathItem::setDigitalZoom(int zoom)
 		_ticks.at(i)->setDigitalZoom(zoom);
 
 	updateShape();
+}
+
+void PathItem::setMapRotation(qreal angle)
+{
+	if (_mapRotation == angle)
+		return;
+
+	_mapRotation = angle;
+	_marker->setRotation(-angle);
+	for (int i = 0; i < _ticks.size(); i++)
+		_ticks.at(i)->setRotation(-angle);
 }
 
 void PathItem::updateStyle()
@@ -522,6 +534,7 @@ void PathItem::updateTicks()
 		_ticks[i] = new PathTickItem(tr, (i + 1) * ts, this);
 		_ticks[i]->setPos(position((i + 1) * ts * xInM()));
 		_ticks[i]->setColor(_pen.color());
+		_ticks[i]->setRotation(-_mapRotation);
 	}
 }
 
