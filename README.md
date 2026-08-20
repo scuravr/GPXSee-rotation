@@ -1,7 +1,7 @@
 # GPXSee — map rotation fork
 
 This is a fork of [GPXSee](https://github.com/tumic0/GPXSee) by Martin Tuma
-that adds map canvas rotation with screen-upright labels, intended for map
+that adds map canvas rotation with screen-upright labels. It was made for map
 shots in cycling travel videos.
 
 *日本語版のドキュメントは [README.ja.md](README.ja.md) にある。*
@@ -17,7 +17,8 @@ shots in cycling travel videos.
 * A toggleable compass rose that always points to map north
   (*Map > Show compass*).
 * The rotation and the compass apply to print and PDF/PNG export as well.
-* The rotation angle and the compass visibility are persisted across sessions.
+* The rotation angle and the compass visibility are remembered across
+  sessions.
 
 ### Limitations
 
