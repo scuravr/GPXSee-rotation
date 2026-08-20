@@ -30,6 +30,12 @@ shots in cycling travel videos.
 * At non-cardinal angles somewhat more tiles are fetched and rendered
   (up to 2× at 45°).
 
+### Tested environment
+
+The fork's features have only been tested on Windows 10 22H2 with Qt 6.8.3
+(MinGW). The changes are platform-independent Qt code and should build
+wherever upstream GPXSee builds, but other platforms and Qt 5 are untested.
+
 ## Modification notice
 
 This fork modifies the original GPXSee sources (August 2026). The complete
