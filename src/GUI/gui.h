@@ -74,6 +74,8 @@ private slots:
 	void showPathMarkerInfo(QAction *action);
 	void selectMapStyle(QAction *action);
 	void selectMapLayer(QAction *action);
+	void rotateMap(QAction *action);
+	void setCustomMapRotation();
 #ifdef Q_OS_ANDROID
 	void showGraphTabs(bool show);
 #else // Q_OS_ANDROID
@@ -185,6 +187,7 @@ private:
 	void updateMapDEMDownloadAction();
 	void updateMapLayers();
 	void updateMapStyles();
+	void updateMapRotationActions(qreal angle);
 	void updateHillShading();
 #ifndef Q_OS_ANDROID
 	void updateRecentFiles(const QString &fileName);
@@ -323,6 +326,7 @@ private:
 	QAction *_showLegendAction;
 	QAction *_useStylesAction;
 	QAction *_showCoordinatesAction;
+	QAction *_customRotationAction;
 	QAction *_openOptionsAction;
 	QAction *_downloadDataDEMAction;
 	QAction *_downloadMapDEMAction;
@@ -336,6 +340,7 @@ private:
 #endif // Q_OS_ANDROID
 	QActionGroup *_mapStylesActionGroup;
 	QActionGroup *_mapLayersActionGroup;
+	QActionGroup *_mapRotationGroup;
 
 	QLabel *_fileNameLabel;
 	QLabel *_distanceLabel;

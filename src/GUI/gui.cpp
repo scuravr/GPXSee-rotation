@@ -7,6 +7,7 @@
 #include <QCheckBox>
 #include <QFileDialog>
 #include <QPrintDialog>
+#include <QInputDialog>
 #include <QPainter>
 #include <QPaintEngine>
 #include <QPaintDevice>
@@ -406,6 +407,25 @@ void GUI::createActions()
 	_mapLayersActionGroup = new QActionGroup(this);
 	connect(_mapLayersActionGroup, &QActionGroup::triggered, this,
 	  &GUI::selectMapLayer);
+	_mapRotationGroup = new QActionGroup(this);
+	_mapRotationGroup->setExclusionPolicy(
+	  QActionGroup::ExclusionPolicy::ExclusiveOptional);
+	const int rotations[] = {0, 45, 90, 135, 180, 225, 270, 315};
+	const QString rotationNames[] = {tr("0° (North up)"), tr("45°"),
+	  tr("90° (North right)"), tr("135°"), tr("180° (North down)"), tr("225°"),
+	  tr("270° (North left)"), tr("315°")};
+	for (size_t i = 0; i < ARRAY_SIZE(rotations); i++) {
+		QAction *ra = new QAction(rotationNames[i], this);
+		ra->setMenuRole(QAction::NoRole);
+		ra->setCheckable(true);
+		ra->setData(rotations[i]);
+		_mapRotationGroup->addAction(ra);
+	}
+	connect(_mapRotationGroup, &QActionGroup::triggered, this, &GUI::rotateMap);
+	_customRotationAction = new QAction(tr("Custom..."), this);
+	_customRotationAction->setMenuRole(QAction::NoRole);
+	connect(_customRotationAction, &QAction::triggered, this,
+	  &GUI::setCustomMapRotation);
 
 	// Position
 	_showPositionAction = new QAction(QIcon::fromTheme(SHOW_POS_NAME,
@@ -791,6 +811,11 @@ void GUI::createMenus()
 	_mapLayersMenu = _mapMenu->addMenu(tr("Layers"));
 	_mapLayersMenu->menuAction()->setMenuRole(QAction::NoRole);
 	_mapLayersMenu->setEnabled(false);
+	QMenu *rotationMenu = _mapMenu->addMenu(tr("Rotation"));
+	rotationMenu->menuAction()->setMenuRole(QAction::NoRole);
+	rotationMenu->addActions(_mapRotationGroup->actions());
+	rotationMenu->addSeparator();
+	rotationMenu->addAction(_customRotationAction);
 	_mapMenu->addAction(_showCoordinatesAction);
 	_mapMenu->addSeparator();
 	_mapMenu->addAction(_showMapAction);
@@ -1932,6 +1957,23 @@ void GUI::selectMapLayer(QAction *action)
 	_mapView->selectLayer(action->data().toInt());
 }
 
+void GUI::rotateMap(QAction *action)
+{
+	_mapView->setMapRotation(action->data().toDouble());
+}
+
+void GUI::setCustomMapRotation()
+{
+	bool ok;
+	double angle = QInputDialog::getDouble(this, tr("Map rotation"),
+	  tr("Angle:"), _mapView->mapRotation(), 0.0, 359.9, 1, &ok);
+
+	if (ok) {
+		_mapView->setMapRotation(angle);
+		updateMapRotationActions(_mapView->mapRotation());
+	}
+}
+
 void GUI::loadMap()
 {
 #ifdef Q_OS_ANDROID
@@ -2556,6 +2598,16 @@ void GUI::updateMapLayers()
 	_mapLayersMenu->setEnabled(!layers.isEmpty());
 }
 
+void GUI::updateMapRotationActions(qreal angle)
+{
+	QList<QAction*> actions(_mapRotationGroup->actions());
+
+	for (int i = 0; i < actions.size(); i++) {
+		QAction *a = actions.at(i);
+		a->setChecked(a->data().toDouble() == angle);
+	}
+}
+
 void GUI::updateHillShading()
 {
 	_drawHillShadingAction->setEnabled(_map->hillShading());
@@ -2812,6 +2864,7 @@ void GUI::writeSettings()
 	WRITE(activeMap, _map->name());
 	WRITE(showMap, _showMapAction->isChecked());
 	WRITE(cursorCoordinates, _showCoordinatesAction->isChecked());
+	WRITE(mapRotation, _mapView->mapRotation());
 	settings.endGroup();
 
 	/* Graph */
@@ -3047,6 +3100,9 @@ void GUI::readSettings(QString &activeMap, QStringList &disabledPOIs,
 		_showCoordinatesAction->setChecked(true);
 		_mapView->showCursorCoordinates(true);
 	}
+	qreal rotation = READ(mapRotation).toDouble();
+	_mapView->setMapRotation(rotation);
+	updateMapRotationActions(_mapView->mapRotation());
 	activeMap = READ(activeMap).toString();
 	settings.endGroup();
 
