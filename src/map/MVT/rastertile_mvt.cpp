@@ -72,7 +72,7 @@ static VectorTile::Layer *tileLayer(const VectorTile &tile,
 
 void RasterTile::renderMVT(QPainter &painter, const VectorTile &tile)
 {
-	Text text(_zoom, _size, _ratio, _style);
+	Text text(_zoom, _size, _ratio, _style, _viewAngle);
 
 	painter.save();
 	painter.scale(_ratio, _ratio);

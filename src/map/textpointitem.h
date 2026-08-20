@@ -22,7 +22,7 @@ public:
 	TextPointItem(const QPoint &point, const QString *text, const QFont *font,
 	  const QImage *img, const QColor *color, const QColor *haloColor,
 	  const QColor *bgColor = 0, int padding = 0, double rotate = NAN,
-	  Anchor textAnchor = Left, int maxWidth = 10);
+	  Anchor textAnchor = Left, int maxWidth = 10, qreal viewAngle = 0);
 
 	bool isValid() const {return !_rect.isEmpty();}
 
@@ -42,6 +42,7 @@ private:
 
 	double _rotate;
 	Anchor _anchor;
+	qreal _viewAngle;
 	QRectF _rect, _textRect;
 	QPainterPath _shape;
 	QPointF _pos;

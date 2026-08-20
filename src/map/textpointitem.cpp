@@ -4,6 +4,7 @@
 #include <QImage>
 #include <QPainter>
 #include <QStaticText>
+#include <QTransform>
 #include "textpointitem.h"
 
 #define FLAGS (Qt::AlignCenter | Qt::TextWordWrap | Qt::TextDontClip)
@@ -17,9 +18,10 @@ static void expand(QRectF &rect, int width)
 TextPointItem::TextPointItem(const QPoint &point, const QString *text,
   const QFont *font, const QImage *img, const QColor *color,
   const QColor *haloColor, const QColor *bgColor, int padding, double rotate,
-  Anchor textAnchor, int maxWidth)
+  Anchor textAnchor, int maxWidth, qreal viewAngle)
   : TextItem(font ? text : 0), _font(font), _img(img), _color(color),
-  _haloColor(haloColor), _bgColor(bgColor), _rotate(rotate), _anchor(textAnchor)
+  _haloColor(haloColor), _bgColor(bgColor), _rotate(rotate), _anchor(textAnchor),
+  _viewAngle(viewAngle)
 {
 	if (_text) {
 		QFontMetrics fm(*_font);
@@ -75,12 +77,27 @@ void TextPointItem::setPos(const QPoint &point, int padding)
 
 	_rect = _textRect | iconRect;
 	shape.addRect(_rect);
-	_shape = shape;
+	if (_viewAngle != 0) {
+		QTransform t;
+		t.translate(point.x(), point.y());
+		t.rotate(-_viewAngle);
+		t.translate(-point.x(), -point.y());
+		_shape = t.map(shape);
+		_rect = _shape.boundingRect();
+	} else
+		_shape = shape;
 	_pos = point;
 }
 
 void TextPointItem::paint(QPainter *painter) const
 {
+	if (_viewAngle != 0) {
+		painter->save();
+		painter->translate(_pos);
+		painter->rotate(-_viewAngle);
+		painter->translate(-_pos);
+	}
+
 	if (_img && !_img->isNull()) {
 		QSizeF s(_img->size() / _img->devicePixelRatioF());
 		if (std::isnan(_rotate))
@@ -130,6 +147,9 @@ void TextPointItem::paint(QPainter *painter) const
 			painter->drawText(_textRect, FLAGS, *_text);
 		}
 	}
+
+	if (_viewAngle != 0)
+		painter->restore();
 
 	//painter->setPen(Qt::red);
 	//painter->setBrush(Qt::NoBrush);

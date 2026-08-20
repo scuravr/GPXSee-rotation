@@ -127,7 +127,7 @@ void RasterTile::processLabels(const QList<MapData::Point> &points,
 		  ? l.ti->textAnchor() : TextPointItem::Center;
 
 		PointItem *item = new PointItem(ll2xy(l.point->coordinates).toPoint(),
-		  l.lbl, font, img, color, hColor, textAnchor);
+		  l.lbl, font, img, color, hColor, textAnchor, _viewAngle);
 		if (item->isValid() && !item->collides(textItems))
 			textItems.append(item);
 		else
@@ -206,7 +206,7 @@ void RasterTile::processLineLabels(QVector<PainterPath> &paths,
 			QPointF pos = l.path->pp.pointAtPercent(0.5);
 
 			PointItem *item = new PointItem(pos.toPoint(), l.lbl, font, color,
-			  hColor);
+			  hColor, _viewAngle);
 			if (item->isValid() && _rect.contains(item->boundingRect().toRect())
 			  && !item->collides(textItems)) {
 				textItems.append(item);

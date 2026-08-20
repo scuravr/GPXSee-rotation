@@ -90,7 +90,7 @@ TextItem *Text::symbol(const Properties &prop, const QString &label,
 		QMap<qreal, int>::const_iterator jt = map.constBegin();
 		ti = new PointItem(path.elementAt(jt.value()), label, prop.font,
 		  ICON(icon, prop), prop.color, prop.haloColor, prop.anchor,
-		  prop.maxWidth);
+		  prop.maxWidth, _viewAngle);
 		while (true) {
 			if (_sceneRect.contains(ti->boundingRect().toRect()))
 				break;
@@ -110,12 +110,12 @@ TextItem *Text::symbol(const Properties &prop, const QString &label,
 			case Style::LineCenter:
 				ti = new PointItem(path.pointAtPercent(0.5), label, prop.font,
 				  ICON(icon, prop), prop.color, prop.haloColor, prop.anchor,
-				  prop.maxWidth);
+				  prop.maxWidth, _viewAngle);
 				break;
 			default:
 				ti = new PointItem(path.elementAt(0), label, prop.font,
 				  ICON(icon, prop), prop.color, prop.haloColor, prop.anchor,
-				  prop.maxWidth);
+				  prop.maxWidth, _viewAngle);
 		}
 	}
 

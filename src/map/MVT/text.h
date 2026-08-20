@@ -19,9 +19,10 @@ namespace MVT {
 class Text
 {
 public:
-	Text(int zoom, int size, qreal ratio, const Style *style)
+	Text(int zoom, int size, qreal ratio, const Style *style, qreal viewAngle)
 	  : _zoom(zoom), _ratio(ratio), _style(style),
-	  _sceneRect(QRect(QPoint(0, 0), QSize(size, size))) {}
+	  _sceneRect(QRect(QPoint(0, 0), QSize(size, size))),
+	  _viewAngle(viewAngle) {}
 
 	void addLayer(const Style::Layer &style, VectorTile::Layer *data);
 	void render(QPainter *painter) const;
@@ -59,12 +60,12 @@ private:
 	public:
 		PointItem(const QPointF &point, const QString &text, const QFont &font,
 		  const QImage &img, const QColor &color, const QColor &haloColor,
-		  TextPointItem::Anchor textAnchor, int maxWidth)
+		  TextPointItem::Anchor textAnchor, int maxWidth, qreal viewAngle)
 		  : TextPointItem(point.toPoint(), text.isEmpty() ? 0 : new QString(text),
 		  text.isEmpty() ? 0 : new QFont(font), img.isNull() ? 0 : new QImage(img),
 		  (color.isValid() && !text.isEmpty()) ? new QColor(color) : 0,
 		  (haloColor.isValid() && !text.isEmpty()) ? new QColor(haloColor) : 0,
-		  0, 0, NAN, textAnchor, maxWidth) {}
+		  0, 0, NAN, textAnchor, maxWidth, viewAngle) {}
 		~PointItem()
 		{
 			delete _text; delete _font; delete _img; delete _color;
@@ -100,6 +101,7 @@ private:
 	qreal _ratio;
 	const Style *_style;
 	QRect _sceneRect;
+	qreal _viewAngle;
 	QList<Layer> _layers;
 };
 

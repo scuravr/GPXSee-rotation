@@ -174,13 +174,15 @@ private:
 	public:
 		PointItem(const QPoint &point, const QList<const QByteArray *> &lbl,
 		  const QFont *font, const QImage *img, const QColor *color,
-		  const QColor *haloColor, TextPointItem::Anchor textAnchor)
+		  const QColor *haloColor, TextPointItem::Anchor textAnchor,
+		  qreal viewAngle)
 		  : TextPointItem(point, label(lbl), font, img, color, haloColor, 0, 0,
-		  NAN, textAnchor) {}
+		  NAN, textAnchor, 10, viewAngle) {}
 		PointItem(const QPoint &point, const QByteArray *label,
-		  const QFont *font, const QColor *color, const QColor *bgColor)
+		  const QFont *font, const QColor *color, const QColor *bgColor,
+		  qreal viewAngle)
 		  : TextPointItem(point, label ? new QString(*label) : 0, font, 0,
-		  color, 0, bgColor, 0, NAN, TextPointItem::Center) {}
+		  color, 0, bgColor, 0, NAN, TextPointItem::Center, 10, viewAngle) {}
 		~PointItem() {delete _text;}
 
 	private:
