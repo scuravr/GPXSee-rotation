@@ -23,6 +23,7 @@
 #include "markerinfoitem.h"
 #include "crosshairitem.h"
 #include "motioninfoitem.h"
+#include "compassitem.h"
 #include "navigationwidget.h"
 #include "mapview.h"
 
@@ -33,6 +34,7 @@
 #define SCALE_OFFSET     7
 #define COORDINATES_OFFSET SCALE_OFFSET
 #define LEGEND_OFFSET SCALE_OFFSET
+#define COMPASS_OFFSET SCALE_OFFSET
 
 MapView::MapView(Map *map, POI *poi, QWidget *parent)
   : QGraphicsView(parent), _map(map), _poi(poi)
@@ -91,6 +93,11 @@ MapView::MapView(Map *map, POI *poi, QWidget *parent)
 	_legend->setZValue(2.0);
 	_legend->setVisible(false);
 	_scene->addItem(_legend);
+
+	_compass = new CompassItem();
+	_compass->setZValue(2.0);
+	_compass->setVisible(false);
+	_scene->addItem(_compass);
 
 	_mapOpacity = 1.0;
 	_backgroundColor = Qt::white;
@@ -640,6 +647,7 @@ void MapView::digitalZoom(int zoom)
 	_motionInfo->setDigitalZoom(_digitalZoom);
 	_crosshair->setDigitalZoom(_digitalZoom);
 	_legend->setDigitalZoom(_digitalZoom);
+	_compass->setDigitalZoom(_digitalZoom);
 }
 
 void MapView::setMapRotation(qreal angle)
@@ -778,7 +786,7 @@ void MapView::plot(QPainter *painter, const QRectF &target, qreal scale,
 {
 	QRect orig;
 	qreal ratio, diff, q, p;
-	QPointF scenePos, scalePos, posPos, motionPos, legendPos;
+	QPointF scenePos, scalePos, posPos, motionPos, legendPos, compassPos;
 	bool hidpi = _hidpi && _deviceRatio > 1.0;
 	int zoom;
 
@@ -794,6 +802,7 @@ void MapView::plot(QPainter *painter, const QRectF &target, qreal scale,
 	posPos = _positionCoordinates->pos();
 	motionPos = _motionInfo->pos();
 	legendPos = _legend->pos();
+	compassPos = _compass->pos();
 
 	if (orig.height() * (target.width() / target.height()) - orig.width() < 0) {
 		ratio = target.height() / target.width();
@@ -855,6 +864,14 @@ void MapView::plot(QPainter *painter, const QRectF &target, qreal scale,
 	_legend->setPos(mapToScene(adj.topRight().toPoint() + QPoint(
 	  (-LEGEND_OFFSET - _legend->boundingRect().width()) * p,
 	  LEGEND_OFFSET * p)));
+	int compassYOffset = COMPASS_OFFSET + _compass->boundingRect().height() / 2;
+	if (_positionCoordinates->isVisible())
+		compassYOffset += _positionCoordinates->boundingRect().height()
+		  + COORDINATES_OFFSET;
+	_compass->setDigitalZoom(_digitalZoom - log2(p));
+	_compass->setPos(mapToScene(adj.topLeft().toPoint() + QPoint(
+	  (COMPASS_OFFSET + _compass->boundingRect().width() / 2) * p,
+	  compassYOffset * p)));
 
 	// Print the view
 	render(painter, target, adj.toRect());
@@ -877,6 +894,8 @@ void MapView::plot(QPainter *painter, const QRectF &target, qreal scale,
 	_motionInfo->setPos(motionPos);
 	_legend->setDigitalZoom(_digitalZoom);
 	_legend->setPos(legendPos);
+	_compass->setDigitalZoom(_digitalZoom);
+	_compass->setPos(compassPos);
 
 	// Exit plot mode
 	_plot = false;
@@ -1081,6 +1100,12 @@ void MapView::showCursorCoordinates(bool show)
 	_scene->invalidate();
 }
 
+void MapView::showCompass(bool show)
+{
+	_compass->setVisible(show);
+	_scene->invalidate();
+}
+
 void MapView::showPositionCoordinates(bool show)
 {
 	_showPositionCoordinates = show;
@@ -1281,6 +1306,17 @@ void MapView::paintEvent(QPaintEvent *event)
 		QPointF legendPos = mapToScene(rect().topRight() + QPoint(
 		  -(LEGEND_OFFSET + _legend->boundingRect().width()), LEGEND_OFFSET));
 		_legend->setPos(legendPos);
+
+		if (_compass->isVisible()) {
+			int yOffset = COMPASS_OFFSET + _compass->boundingRect().height() / 2;
+			if (_positionCoordinates->isVisible())
+				yOffset += _positionCoordinates->boundingRect().height()
+				  + COORDINATES_OFFSET;
+			QPointF compassScenePos = mapToScene(rect().topLeft() + QPoint(
+			  COMPASS_OFFSET + _compass->boundingRect().width() / 2, yOffset));
+			if (_compass->pos() != compassScenePos)
+				_compass->setPos(compassScenePos);
+		}
 	}
 
 	QGraphicsView::paintEvent(event);

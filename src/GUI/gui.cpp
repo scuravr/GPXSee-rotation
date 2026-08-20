@@ -401,6 +401,11 @@ void GUI::createActions()
 	_showCoordinatesAction->setCheckable(true);
 	connect(_showCoordinatesAction, &QAction::triggered, _mapView,
 	  &MapView::showCursorCoordinates);
+	_showCompassAction = new QAction(tr("Show compass"), this);
+	_showCompassAction->setMenuRole(QAction::NoRole);
+	_showCompassAction->setCheckable(true);
+	connect(_showCompassAction, &QAction::triggered, _mapView,
+	  &MapView::showCompass);
 	_mapStylesActionGroup = new QActionGroup(this);
 	connect(_mapStylesActionGroup, &QActionGroup::triggered, this,
 	  &GUI::selectMapStyle);
@@ -817,6 +822,7 @@ void GUI::createMenus()
 	rotationMenu->addSeparator();
 	rotationMenu->addAction(_customRotationAction);
 	_mapMenu->addAction(_showCoordinatesAction);
+	_mapMenu->addAction(_showCompassAction);
 	_mapMenu->addSeparator();
 	_mapMenu->addAction(_showMapAction);
 
@@ -2865,6 +2871,7 @@ void GUI::writeSettings()
 	WRITE(activeMap, _map->name());
 	WRITE(showMap, _showMapAction->isChecked());
 	WRITE(cursorCoordinates, _showCoordinatesAction->isChecked());
+	WRITE(showCompass, _showCompassAction->isChecked());
 	WRITE(mapRotation, _mapView->mapRotation());
 	settings.endGroup();
 
@@ -3100,6 +3107,10 @@ void GUI::readSettings(QString &activeMap, QStringList &disabledPOIs,
 	if (READ(cursorCoordinates).toBool()) {
 		_showCoordinatesAction->setChecked(true);
 		_mapView->showCursorCoordinates(true);
+	}
+	if (READ(showCompass).toBool()) {
+		_showCompassAction->setChecked(true);
+		_mapView->showCompass(true);
 	}
 	qreal rotation = READ(mapRotation).toDouble();
 	_mapView->setMapRotation(rotation);

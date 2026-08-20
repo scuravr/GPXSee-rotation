@@ -140,6 +140,7 @@ SETTING(showToolbars,        "toolbar",                true                   );
 SETTING(activeMap,           "map",                    "Open Street Map"      );
 SETTING(showMap,             "show",                   true                   );
 SETTING(cursorCoordinates,   "coordinates",            false                  );
+SETTING(showCompass,         "compass",                false                  );
 SETTING(mapRotation,         "rotation",               0.0                    );
 
 /* Graph */

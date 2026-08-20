@@ -41,6 +41,7 @@ class QTimeZone;
 class MapAction;
 class CrosshairItem;
 class MotionInfoItem;
+class CompassItem;
 class NavigationWidget;
 
 class MapView : public QGraphicsView
@@ -118,6 +119,7 @@ public slots:
 	void showPOIIcons(bool show);
 	void showCursorCoordinates(bool show);
 	void showPositionCoordinates(bool show);
+	void showCompass(bool show);
 	void showTicks(bool show);
 	void showMarkers(bool show);
 	void showMarkerInfo(MarkerInfoItem::Type type);
@@ -191,6 +193,7 @@ private:
 	CrosshairItem *_crosshair;
 	MotionInfoItem *_motionInfo;
 	LegendItem *_legend;
+	CompassItem *_compass;
 	QList<TrackItem*> _tracks;
 	QList<RouteItem*> _routes;
 	QList<WaypointItem*> _waypoints;

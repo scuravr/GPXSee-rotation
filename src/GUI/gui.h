@@ -326,6 +326,7 @@ private:
 	QAction *_showLegendAction;
 	QAction *_useStylesAction;
 	QAction *_showCoordinatesAction;
+	QAction *_showCompassAction;
 	QAction *_customRotationAction;
 	QAction *_openOptionsAction;
 	QAction *_downloadDataDEMAction;
