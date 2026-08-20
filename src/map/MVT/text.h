@@ -78,12 +78,13 @@ private:
 	public:
 		PathItem(const QPainterPath &line, const QString &text,
 		  const QRect &tileRect, const QFont &font, const QColor &color,
-		  const QColor &haloColor, const QImage &img, qreal maxAngle)
+		  const QColor &haloColor, const QImage &img, qreal maxAngle,
+		  qreal viewAngle)
 		  : TextPathItem(line, text.isEmpty() ? 0 : new QString(text), tileRect,
 		  text.isEmpty() ? 0 : new QFont(font), (color.isValid() && !text.isEmpty())
 		  ? new QColor(color) : 0, (haloColor.isValid() && !text.isEmpty())
 		  ? new QColor(haloColor) : 0, img.isNull() ? 0 : new QImage(img),
-		  true, maxAngle) {}
+		  true, maxAngle, viewAngle) {}
 		~PathItem()
 		{
 			delete _text; delete _font; delete _img; delete _color;

@@ -13,11 +13,11 @@ public:
 	TextPathItem(const QPolygonF &line, const QString *label,
 	  const QRect &tileRect, const QFont *font, const QColor *color,
 	  const QColor *haloColor, const QImage *img = 0, bool rotate = true,
-	  qreal maxAngle = 30);
+	  qreal maxAngle = 30, qreal viewAngle = 0);
 	TextPathItem(const QPainterPath &line, const QString *label,
 	  const QRect &tileRect, const QFont *font, const QColor *color,
 	  const QColor *haloColor, const QImage *img = 0, bool rotate = true,
-	  qreal maxAngle = 30);
+	  qreal maxAngle = 30, qreal viewAngle = 0);
 
 	bool isValid() const {return !_path.isEmpty();}
 
@@ -32,7 +32,8 @@ protected:
 
 private:
 	template<class T>
-	void init(const T &line, const QRect &tileRect, qreal maxAngle);
+	void init(const T &line, const QRect &tileRect, qreal maxAngle,
+	  qreal viewAngle);
 
 	QRectF _rect;
 	QPainterPath _path, _shape;

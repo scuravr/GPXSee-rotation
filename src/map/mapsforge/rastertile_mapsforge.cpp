@@ -216,7 +216,7 @@ void RasterTile::processLineLabels(QVector<PainterPath> &paths,
 				delete item;
 		} else {
 			PathItem *item = new PathItem(l.path->pp, l.lbl, img, _rect, font,
-			  color, hColor, rotate);
+			  color, hColor, rotate, _viewAngle);
 			if (item->isValid() && !item->collides(textItems)) {
 				textItems.append(item);
 				if (limit && l.lbl)
@@ -226,7 +226,7 @@ void RasterTile::processLineLabels(QVector<PainterPath> &paths,
 
 				if (img && l.lbl) {
 					PathItem *item = new PathItem(l.path->pp, 0, img, _rect, 0,
-					  0, 0, rotate);
+					  0, 0, rotate, _viewAngle);
 					if (item->isValid() && !item->collides(textItems))
 						textItems.append(item);
 					else

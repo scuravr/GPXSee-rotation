@@ -1,3 +1,4 @@
+#include <cmath>
 #include <QFont>
 #include <QPainter>
 #include "textpathitem.h"
@@ -229,10 +230,10 @@ static QList<QPolygonF> polyLines(const QPainterPath &path, const QRectF &rect)
 	return lines;
 }
 
-static bool reverse(const QPainterPath &path)
+static bool reverse(const QPainterPath &path, qreal viewAngle)
 {
 	QLineF l(path.elementAt(0), path.elementAt(1));
-	qreal angle = l.angle();
+	qreal angle = fmod(l.angle() - viewAngle + 360.0, 360.0);
 	return (angle > 90 && angle < 270) ? true : false;
 }
 
@@ -285,7 +286,8 @@ static QPainterPath textPath(const T &path, qreal textWidth, qreal charWidth,
 }
 
 template<class T>
-void TextPathItem::init(const T &line, const QRect &tileRect, qreal maxAngle)
+void TextPathItem::init(const T &line, const QRect &tileRect, qreal maxAngle,
+  qreal viewAngle)
 {
 	qreal cw, mw, textWidth;
 	bool label = _text && _font;
@@ -311,7 +313,7 @@ void TextPathItem::init(const T &line, const QRect &tileRect, qreal maxAngle)
 					 maxAngle);
 	if (_path.isEmpty())
 		return;
-	if (reverse(_path)) {
+	if (reverse(_path, viewAngle)) {
 		_path = _path.toReversed();
 		_reverse = true;
 	}
@@ -328,20 +330,22 @@ void TextPathItem::init(const T &line, const QRect &tileRect, qreal maxAngle)
 
 TextPathItem::TextPathItem(const QPolygonF &line, const QString *label,
   const QRect &tileRect, const QFont *font, const QColor *color,
-  const QColor *haloColor, const QImage *img, bool rotate, qreal maxAngle)
+  const QColor *haloColor, const QImage *img, bool rotate, qreal maxAngle,
+  qreal viewAngle)
   : TextItem(label), _font(font), _color(color), _haloColor(haloColor),
   _img(img), _rotate(rotate), _reverse(false)
 {
-	init(line, tileRect, maxAngle);
+	init(line, tileRect, maxAngle, viewAngle);
 }
 
 TextPathItem::TextPathItem(const QPainterPath &line, const QString *label,
   const QRect &tileRect, const QFont *font, const QColor *color,
-  const QColor *haloColor, const QImage *img, bool rotate, qreal maxAngle)
+  const QColor *haloColor, const QImage *img, bool rotate, qreal maxAngle,
+  qreal viewAngle)
   : TextItem(label), _font(font), _color(color), _haloColor(haloColor),
 	_img(img), _rotate(rotate), _reverse(false)
 {
-	init(line, tileRect, maxAngle);
+	init(line, tileRect, maxAngle, viewAngle);
 }
 
 void TextPathItem::paint(QPainter *painter) const

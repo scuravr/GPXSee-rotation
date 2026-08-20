@@ -105,7 +105,7 @@ TextItem *Text::symbol(const Properties &prop, const QString &label,
 				if (label.isEmpty() && icon.isNull())
 					return 0;
 				ti = new PathItem(path, label, _sceneRect, prop.font, prop.color,
-				  prop.haloColor, ICON(icon, prop), prop.maxAngle);
+				  prop.haloColor, ICON(icon, prop), prop.maxAngle, _viewAngle);
 				break;
 			case Style::LineCenter:
 				ti = new PointItem(path.pointAtPercent(0.5), label, prop.font,
