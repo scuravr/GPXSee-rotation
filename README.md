@@ -1,3 +1,49 @@
+# GPXSee — map rotation fork
+
+This is a fork of [GPXSee](https://github.com/tumic0/GPXSee) by Martin Tuma
+that adds map canvas rotation with screen-upright labels, intended for map
+shots in cycling travel videos.
+
+*日本語版のドキュメントは [README.ja.md](README.ja.md) にある。*
+
+## What this fork adds
+
+* Map rotation by any angle (0–359.9°) with 8 compass-direction presets
+  (*Map > Rotation*, e.g. "90° (North right)" for north pointing right).
+* On vector maps — MVT online tiles (e.g. OpenFreeMap) and Mapsforge maps —
+  text labels (place names, POIs, road shields, waypoint labels) stay upright
+  on screen. Street and river names keep following their ways and keep
+  reading left to right.
+* A toggleable compass rose that always points to map north
+  (*Map > Show compass*).
+* The rotation and the compass apply to print and PDF/PNG export as well.
+* The rotation angle and the compass visibility are persisted across sessions.
+
+### Limitations
+
+* Raster tile maps (e.g. the default OpenStreetMap PNG tiles) rotate as
+  images, including their baked-in labels. Upright labels are only possible
+  with vector maps.
+* Changing the angle re-renders the visible vector tiles, which can take a
+  moment.
+* At non-cardinal angles somewhat more tiles are fetched and rendered
+  (up to 2× at 45°).
+
+## Modification notice
+
+This fork modifies the original GPXSee sources (August 2026). The complete
+modification history is available in the git log of this repository. Like the
+original, this fork is licensed under GPL-3.0 (only) — see
+[licence.txt](licence.txt) and the License section below.
+
+## Development
+
+The rotation, upright-label and compass features in this fork were designed
+and implemented using [Claude Code](https://claude.com/claude-code)
+(Anthropic's Claude).
+
+---
+
 # GPXSee
 GPXSee is a Qt-based GPS log file viewer and analyzer that supports all common
 GPS log file formats.
